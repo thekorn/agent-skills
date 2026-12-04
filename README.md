@@ -172,7 +172,22 @@ Local skills from the consuming Nix repository work too:
 programs.agentSkills.skills.local-network = ./skills/local-network;
 ```
 
-Each configured path must be a directory containing `SKILL.md`; the module
+Skills shipped outside the Nix store, such as by a Homebrew cask, go in
+`externalSkills`. Each value is an absolute path that may contain shell glob
+patterns, so a version directory does not need to be pinned:
+
+```nix
+programs.agentSkills.externalSkills.terminal-browser =
+  "/opt/homebrew/Caskroom/terminal-browser/*/terminal-browser/skills/default/terminal-browser";
+```
+
+Home Manager links `~/.agents/skills/terminal-browser` to
+`~/.local/state/agent-skills/external/terminal-browser`, and each activation
+points that link at the highest matching version. Activation warns instead of
+failing when nothing matches or the match has no `SKILL.md`, so run it again
+after installing or upgrading the external package.
+
+Each configured `skills` path must be a directory containing `SKILL.md`; the module
 reports a Home Manager assertion error otherwise. Destination names follow the
 Agent Skills naming rules: at most 64 lowercase letters, numbers, or single
 hyphen-separated segments.
